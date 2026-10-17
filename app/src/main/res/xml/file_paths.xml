@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<paths>
+    <!-- Llave maestra para la caché interna -->
+    <cache-path name="cache_files" path="." />
+
+    <!-- Llave maestra para la memoria externa (Donde se guardan las fotos ahora) -->
+    <external-files-path name="external_files" path="." />
+
+    <!-- Llave maestra para la caché externa -->
+    <external-cache-path name="external_cache_files" path="." />
+
+    <!-- Llave maestra para archivos internos -->
+    <files-path name="internal_files" path="." />
+</paths>
