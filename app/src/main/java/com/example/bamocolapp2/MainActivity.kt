@@ -31,13 +31,12 @@ class MainActivity : AppCompatActivity() {
         val btnDescargar = findViewById<Button>(R.id.btnDescargar)
         val rvRemisiones = findViewById<RecyclerView>(R.id.rvRemisiones)
 
-        // Inicializamos el RecyclerView
         rvRemisiones.layoutManager = LinearLayoutManager(this)
         adapter = RemisionAdapter(listaRemisiones)
         rvRemisiones.adapter = adapter
 
         btnDescargar.setOnClickListener {
-            val placa = etPlaca.text.toString().trim()
+            val placa = etPlaca.text.toString().trim().uppercase()
             if (placa.isNotEmpty()) {
                 Toast.makeText(this, "Descargando ruta de $placa...", Toast.LENGTH_SHORT).show()
                 descargarRuta(placa)
@@ -47,20 +46,17 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    // --- NUEVO: Esta función hace que la lista se actualice sola al volver a esta pantalla ---
     override fun onResume() {
         super.onResume()
         val etPlaca = findViewById<EditText>(R.id.etPlaca)
-        val placa = etPlaca.text.toString().trim()
-        // Si el conductor ya había puesto su placa, recargamos la lista silenciosamente
+        val placa = etPlaca.text.toString().trim().uppercase()
         if (placa.isNotEmpty()) {
             descargarRuta(placa)
         }
     }
 
     private fun descargarRuta(placa: String) {
-        // Conexión directa al Cerebro (FastAPI) en la PC local
-        val url = "http://192.168.2.202:8000/api/rutas/${placa.uppercase()}"
+        val url = "http://192.168.2.202:8000/api/rutas/$placa"
         val request = Request.Builder().url(url).build()
 
         client.newCall(request).enqueue(object : Callback {
@@ -73,7 +69,7 @@ class MainActivity : AppCompatActivity() {
             override fun onResponse(call: Call, response: Response) {
                 if (response.isSuccessful) {
                     val respuestaJson = response.body?.string()
-                    runOnUiThread { procesarRutasJson(respuestaJson) }
+                    runOnUiThread { procesarRutasJson(respuestaJson, placa) }
                 } else {
                     runOnUiThread {
                         Toast.makeText(this@MainActivity, "Servidor devolvió error: ${response.code}", Toast.LENGTH_LONG).show()
@@ -83,26 +79,27 @@ class MainActivity : AppCompatActivity() {
         })
     }
 
-    private fun procesarRutasJson(jsonString: String?) {
+    private fun procesarRutasJson(jsonString: String?, placaActual: String) {
         if (jsonString.isNullOrEmpty()) return
 
         listaRemisiones.clear()
 
         try {
-            // FastAPI devuelve una lista de rutas []
             val jsonArray = JSONArray(jsonString)
             for (i in 0 until jsonArray.length()) {
                 val orden = jsonArray.getJSONObject(i)
 
-                // Mapeamos los campos exactos, INCLUYENDO teléfono y cantidad
                 val remision = Remision(
                     id = orden.optString("numero_rm", "RM-ERROR"),
+                    numero_rm = orden.optString("numero_rm", "RM-ERROR"),
                     cliente = orden.optString("cliente_nombre", "Sin Cliente"),
                     sitio = orden.optString("sitio", ""),
                     direccion = orden.optString("direccion", "Sin Dirección"),
                     estado = orden.optString("estado", "Programada"),
-                    telefono = orden.optString("telefono", "No registrado"), // Agregado
-                    cantidad = orden.optInt("cantidad_unidades", 1)          // Agregado
+                    telefono = orden.optString("telefono", "No registrado"),
+                    cantidad = orden.optInt("cantidad_unidades", 1),
+                    linea_servicio = orden.optString("linea_servicio", "Aseo Sanitario"),
+                    vehiculo_placa = placaActual
                 )
                 listaRemisiones.add(remision)
             }
@@ -111,6 +108,8 @@ class MainActivity : AppCompatActivity() {
 
             if (listaRemisiones.isNotEmpty()) {
                 Toast.makeText(this, "¡${listaRemisiones.size} servicios pendientes!", Toast.LENGTH_SHORT).show()
+            } else {
+                Toast.makeText(this, "No hay rutas programadas para $placaActual", Toast.LENGTH_SHORT).show()
             }
 
         } catch (e: Exception) {

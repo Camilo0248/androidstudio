@@ -55,8 +55,7 @@ class DetalleRemisionActivity : AppCompatActivity() {
 
             try {
                 val inputStream = contentResolver.openInputStream(uriFotoActual!!)
-                val options = BitmapFactory.Options()
-                options.inSampleSize = 3
+                val options = BitmapFactory.Options().apply { inSampleSize = 3 }
                 val bitmapOriginal = BitmapFactory.decodeStream(inputStream, null, options)
                 inputStream?.close()
 
@@ -73,6 +72,7 @@ class DetalleRemisionActivity : AppCompatActivity() {
 
                     runOnUiThread {
                         val ivObjetivo = imageViewsMapa[llave]
+                        ivObjetivo?.setImageURI(null) // Refrescar vista
                         ivObjetivo?.setImageURI(uriFotoActual)
                         ivObjetivo?.visibility = ImageView.VISIBLE
                     }
@@ -109,29 +109,33 @@ class DetalleRemisionActivity : AppCompatActivity() {
         signaturePad.isSaveEnabled = false
 
         numeroRm = intent.getStringExtra("NUMERO_RM") ?: ""
+        val prefs = getSharedPreferences("CamaraPrefs", Context.MODE_PRIVATE)
+
         if (numeroRm.isEmpty()) {
-            val prefs = getSharedPreferences("CamaraPrefs", Context.MODE_PRIVATE)
             numeroRm = prefs.getString("ULTIMO_RM", "Desconocido") ?: "Desconocido"
             cliente = prefs.getString("ULTIMO_CLIENTE", "Cliente") ?: "Cliente"
             cantidadBanos = prefs.getInt("ULTIMA_CANTIDAD", 1)
             sitioTrabajo = prefs.getString("ULTIMO_SITIO", "") ?: ""
+            placaVehiculo = prefs.getString("ULTIMA_PLACA", "LFL553") ?: "LFL553"
         } else {
             cliente = intent.getStringExtra("CLIENTE") ?: "Desconocido"
             sitioTrabajo = intent.getStringExtra("SITIO") ?: ""
             cantidadBanos = intent.getIntExtra("CANTIDAD", 1)
+            placaVehiculo = intent.getStringExtra("PLACA") ?: "LFL553"
 
-            getSharedPreferences("CamaraPrefs", Context.MODE_PRIVATE).edit()
+            prefs.edit()
                 .putString("ULTIMO_RM", numeroRm)
                 .putString("ULTIMO_CLIENTE", cliente)
                 .putInt("ULTIMA_CANTIDAD", cantidadBanos)
                 .putString("ULTIMO_SITIO", sitioTrabajo)
+                .putString("ULTIMA_PLACA", placaVehiculo)
                 .apply()
         }
 
         val direccion = intent.getStringExtra("DIRECCION") ?: "Sin dirección"
         val telefono = intent.getStringExtra("TELEFONO") ?: "No registrado"
 
-        tvRm.text = "RM: $numeroRm"
+        tvRm.text = "RM: $numeroRm (Sanitario)"
         tvCliente.text = "Cliente: $cliente\nTeléfono: $telefono\nDirección: $direccion\nUnidades a asear: $cantidadBanos"
 
         btnLimpiarFirma.setOnClickListener { signaturePad.clear() }
@@ -287,6 +291,7 @@ class DetalleRemisionActivity : AppCompatActivity() {
 
         val rectHeight = original.height * 0.15f
         val startY = original.height - rectHeight
+
         val paintFondo = Paint().apply {
             color = Color.parseColor("#77000000")
             style = Paint.Style.FILL
@@ -359,6 +364,7 @@ class DetalleRemisionActivity : AppCompatActivity() {
             payload.put("sitio", sitioTrabajo.ifEmpty { "En Campo" })
             payload.put("contacto", "Firma Cliente")
             payload.put("vehiculo_placa", placaVehiculo)
+            payload.put("linea_servicio", "Aseo Sanitario")
             payload.put("estado", "Cerrada")
 
             val fechaActual = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss", Locale.getDefault()).format(Date())
