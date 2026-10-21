@@ -1,15 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:fitsSystemWindows="true"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:background="#F3F4F6">
+    android:background="#EEF5F0">
 
-    <!-- Cabecera -->
+
+    <!-- Cabecera Corporativa BAMOCOL -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="#6750A4"
+        android:background="#0B5D2A"
         android:orientation="vertical"
         android:padding="20dp">
 
@@ -26,11 +29,17 @@
             android:id="@+id/tvDetalleCliente"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
+            android:layout_marginTop="6dp"
+            android:lineSpacingExtra="3dp"
             android:text="Cargando detalles..."
-            android:textColor="#EADDFF"
-            android:textSize="15sp" />
+            android:textColor="#DCFCE7"
+            android:textSize="14sp" />
     </LinearLayout>
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="4dp"
+        android:background="#58A618" />
 
     <!-- Cuerpo Deslizable -->
     <ScrollView
@@ -42,40 +51,172 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:padding="20dp">
+            android:padding="16dp">
 
-            <!-- AQUÍ SE INYECTARÁN LOS BAÑOS DINÁMICAMENTE DESDE KOTLIN -->
+            <!-- CONTENEDOR DINÁMICO DE BAÑOS -->
             <LinearLayout
                 android:id="@+id/llContenedorDinamico"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical" />
 
-            <!-- Firma del Cliente -->
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="30dp"
-                android:text="Firma del Cliente:"
-                android:textColor="#000000"
-                android:textSize="16sp"
-                android:textStyle="bold" />
-
-            <com.github.gcacace.signaturepad.views.SignaturePad
-                android:id="@+id/signaturePad"
+            <!-- Tarjeta de Observaciones y Recepción -->
+            <androidx.cardview.widget.CardView
                 android:layout_width="match_parent"
-                android:layout_height="150dp"
-                android:layout_marginTop="10dp"
-                android:background="#FFFFFF" />
-
-            <Button
-                android:id="@+id/btnLimpiarFirma"
-                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:layout_gravity="end"
-                android:text="Limpiar Firma"
-                style="?android:attr/buttonBarButtonStyle" />
+                android:layout_marginTop="20dp"
+                app:cardBackgroundColor="#FFFFFF"
+                app:cardCornerRadius="12dp"
+                app:cardElevation="2dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="16dp">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="OBSERVACIONES / NOVEDADES EN CAMPO"
+                        android:textColor="#0B5D2A"
+                        android:textSize="12sp"
+                        android:textStyle="bold" />
+
+                    <EditText
+                        android:id="@+id/etObservaciones"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="6dp"
+                        android:background="#F1F7F3"
+                        android:hint="Ej: Baño #2 reubicado, acceso difícil, etc."
+                        android:inputType="textMultiLine"
+                        android:minLines="2"
+                        android:padding="14dp"
+                        android:textColor="#0F2417"
+                        android:textColorHint="#6B8574"
+                        android:textSize="15sp" />
+
+                    <!-- Casilla de Contingencia: Sin Encargado -->
+                    <CheckBox
+                        android:id="@+id/cbSinEncargado"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:text="⚠️ No hay encargado en el sitio para firmar"
+                        android:textColor="#B45309"
+                        android:textSize="15sp"
+                        android:textStyle="bold" />
+
+                    <!-- Contenedor Motivo (Solo visible cuando NO hay encargado) -->
+                    <LinearLayout
+                        android:id="@+id/llMotivoSinFirma"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:visibility="gone">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="8dp"
+                            android:text="MOTIVO POR EL QUE SE CIERRA SIN FIRMA *"
+                            android:textColor="#B45309"
+                            android:textSize="12sp"
+                            android:textStyle="bold" />
+
+                        <EditText
+                            android:id="@+id/etMotivoSinFirma"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="6dp"
+                            android:background="#FEF3C7"
+                            android:hint="Ej: Obra sola / Baño en vía pública"
+                            android:inputType="textCapSentences"
+                            android:padding="14dp"
+                            android:textColor="#78350F"
+                            android:textColorHint="#B45309"
+                            android:textSize="15sp" />
+                    </LinearLayout>
+
+                    <!-- Contenedor Datos y Firma del Cliente -->
+                    <LinearLayout
+                        android:id="@+id/llSeccionFirmaCliente"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="12dp"
+                            android:text="DATOS DE QUIEN RECIBE EL SERVICIO"
+                            android:textColor="#0B5D2A"
+                            android:textSize="12sp"
+                            android:textStyle="bold" />
+
+                        <EditText
+                            android:id="@+id/etNombreRecibe"
+                            android:layout_width="match_parent"
+                            android:layout_height="50dp"
+                            android:layout_marginTop="6dp"
+                            android:background="#F1F7F3"
+                            android:hint="Nombre completo de quien recibe *"
+                            android:inputType="textPersonName|textCapWords"
+                            android:paddingHorizontal="14dp"
+                            android:textColor="#0F2417"
+                            android:textColorHint="#6B8574"
+                            android:textSize="15sp" />
+
+                        <EditText
+                            android:id="@+id/etCedulaRecibe"
+                            android:layout_width="match_parent"
+                            android:layout_height="50dp"
+                            android:layout_marginTop="10dp"
+                            android:background="#F1F7F3"
+                            android:hint="Cédula de ciudadanía *"
+                            android:inputType="number"
+                            android:paddingHorizontal="14dp"
+                            android:textColor="#0F2417"
+                            android:textColorHint="#6B8574"
+                            android:textSize="15sp" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="16dp"
+                            android:text="FIRMA DE CONFORMIDAD DEL CLIENTE"
+                            android:textColor="#0B5D2A"
+                            android:textSize="12sp"
+                            android:textStyle="bold" />
+
+                        <FrameLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="160dp"
+                            android:layout_marginTop="8dp"
+                            android:background="#C5D6CB"
+                            android:padding="2dp">
+
+                            <com.github.gcacace.signaturepad.views.SignaturePad
+                                android:id="@+id/signaturePad"
+                                android:layout_width="match_parent"
+                                android:layout_height="match_parent"
+                                android:background="#FFFFFF" />
+                        </FrameLayout>
+
+                        <Button
+                            android:id="@+id/btnLimpiarFirma"
+                            style="?android:attr/buttonBarButtonStyle"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_gravity="end"
+                            android:layout_marginTop="4dp"
+                            android:text="Borrar Firma"
+                            android:textColor="#0B5D2A" />
+                    </LinearLayout>
+
+                </LinearLayout>
+            </androidx.cardview.widget.CardView>
 
         </LinearLayout>
     </ScrollView>
@@ -84,10 +225,11 @@
     <Button
         android:id="@+id/btnGuardar"
         android:layout_width="match_parent"
-        android:layout_height="60dp"
+        android:layout_height="58dp"
         android:layout_margin="16dp"
-        android:backgroundTint="#22C55E"
-        android:text="FINALIZAR Y CERRAR REMISIÓN"
+        android:backgroundTint="#0B5D2A"
+        android:text="✅ FINALIZAR Y CERRAR REMISIÓN"
+        android:textColor="#FFFFFF"
         android:textSize="16sp"
         android:textStyle="bold" />
 

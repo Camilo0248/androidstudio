@@ -1,44 +1,102 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:fitsSystemWindows="true"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:padding="24dp"
-    android:gravity="center_horizontal">
+    android:background="#EEF5F0">
 
-    <TextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="BAMOCOL"
-        android:textSize="28sp"
-        android:textStyle="bold"
-        android:textColor="#000000"
-        android:layout_marginTop="32dp"
-        android:layout_marginBottom="32dp"/>
-
-    <EditText
-        android:id="@+id/etPlaca"
+    <!-- Cabecera Corporativa BAMOCOL -->
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:hint="Ingrese la placa (Ej: TSH321)"
-        android:inputType="textCapCharacters"
-        android:padding="16dp"
-        android:background="#E0E0E0"
-        android:layout_marginBottom="16dp"/>
+        android:background="#0B5D2A"
+        android:orientation="vertical"
+        android:paddingHorizontal="24dp"
+        android:paddingVertical="20dp">
 
-    <Button
-        android:id="@+id/btnDescargar"
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="BAMOCOL S.A."
+            android:textColor="#FFFFFF"
+            android:textSize="26sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:text="Aseo Industrial y Sanidad Portátil"
+            android:textColor="#A3E635"
+            android:textSize="14sp"
+            android:textStyle="bold" />
+    </LinearLayout>
+
+    <!-- Línea de acento Verde Lima -->
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="4dp"
+        android:background="#58A618" />
+
+    <!-- Tarjeta de Consulta de Placa -->
+    <androidx.cardview.widget.CardView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="Descargar Ruta"
-        android:padding="16dp" />
+        android:layout_margin="16dp"
+        app:cardBackgroundColor="#FFFFFF"
+        app:cardCornerRadius="14dp"
+        app:cardElevation="3dp">
 
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="16dp">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="6dp"
+                android:text="PLACA DEL VEHÍCULO ASIGNADO"
+                android:textColor="#0B5D2A"
+                android:textSize="12sp"
+                android:textStyle="bold" />
+
+            <EditText
+                android:id="@+id/etPlaca"
+                android:layout_width="match_parent"
+                android:layout_height="52dp"
+                android:layout_marginBottom="12dp"
+                android:background="#F1F7F3"
+                android:hint="Ej: LFL553 o VKK768"
+                android:inputType="textCapCharacters"
+                android:paddingHorizontal="16dp"
+                android:textColor="#0F2417"
+                android:textColorHint="#6B8574"
+                android:textSize="17sp"
+                android:textStyle="bold" />
+
+            <Button
+                android:id="@+id/btnDescargar"
+                android:layout_width="match_parent"
+                android:layout_height="54dp"
+                android:backgroundTint="#58A618"
+                android:text="🔄 DESCARGAR / SINCRONIZAR RUTA"
+                android:textColor="#FFFFFF"
+                android:textSize="15sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+    </androidx.cardview.widget.CardView>
+
+    <!-- Lista de Remisiones -->
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/rvRemisiones"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:layout_marginTop="16dp"
+        android:clipToPadding="false"
+        android:paddingBottom="16dp"
         app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager" />
 
 </LinearLayout>
